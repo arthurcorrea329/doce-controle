@@ -195,3 +195,40 @@ async function init(){
 init();
 </script>
 </body></html>
+
+async function init(){
+ if(!window.supabase){
+  msg('A biblioteca de conexão não carregou. Verifique a internet.');
+  return;
+ }
+
+ sb=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+ );
+
+ // Detecta a recuperação de senha.
+ sb.auth.onAuthStateChange((event)=>{
+  if(event==='PASSWORD_RECOVERY'){
+   el('login').classList.add('hidden');
+   el('recovery').classList.remove('hidden');
+   el('app').classList.add('hidden');
+   el('nav').classList.add('hidden');
+   el('recoveryMsg').textContent=
+    'Link reconhecido. Escolha sua nova senha.';
+  }
+ });
+
+ // Verifica a sessão sem entrar automaticamente.
+ const {error}=await sb.auth.getSession();
+
+ if(error){
+  msg('Erro ao verificar a sessão: '+error.message);
+ }
+
+ el('app').classList.add('hidden');
+ el('nav').classList.add('hidden');
+ el('login').classList.remove('hidden');
+}
+
+init();
